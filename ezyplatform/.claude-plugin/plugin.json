@@ -1,7 +1,7 @@
 {
   "name": "ezyplatform",
-  "version": "0.5.0",
-  "description": "Agent skills to manage EzyPlatform / EzyArticle sites from a local project: new project, sync, author, media, i18n, mail, publish with backup and rollback, verify.",
+  "version": "0.6.0",
+  "description": "Agent skills for EzyPlatform / EzyArticle: site management (new, sync, author, media, i18n, mail, publish, verify), theme & plugin development, admin UI customization, and marketplace publishing.",
   "author": {
     "name": "CPPAI Co.,LTD",
     "url": "https://cpp.ai.vn"

@@ -20,7 +20,7 @@ Update commands and per-agent notes are in each plugin's README.
 
 | Plugin | Description |
 |---|---|
-| [`ezyplatform`](ezyplatform) | Manage EzyPlatform / EzyArticle sites from a local project: new project, sync, author, media, i18n, publish with backup and rollback, verify. |
+| [`ezyplatform`](ezyplatform) | Manage EzyPlatform / EzyArticle sites, develop themes & plugins, customize admin UI, and publish plugins & themes to the EzyPlatform marketplace. |
 
 ## Other agents
 

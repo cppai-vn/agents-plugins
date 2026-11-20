@@ -2,6 +2,11 @@
 
 Users receive an update only when `version` in `.claude-plugin/plugin.json` changes; bump it for every release and record the change here.
 
+## 0.6.0 — 2026-11-20
+
+- Add three skills adapted from the official EzyPlatform Skill Library with portable `${CLAUDE_SKILL_DIR}` paths: `ezy-develop` (theme & plugin development with `ezydev.sh`/`ezydev.ps1`), `ezy-admin-customize` (admin UI customization via EzySupport with desktop-mode example), and `ezy-market-submit` (plugin/theme submission & release to ezyplatform.com)
+- Update `ezy-guide`, `ezy-new` project template, READMEs, and plugin/marketplace manifests to index the new skills
+
 ## 0.5.0 — 2026-10-22
 
 - Rename the ezy-init skill to ezy-new (script ezy_new.py); it creates a new site project. The ezy CLI uses "ezy init" for machine setup
