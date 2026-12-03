@@ -11,7 +11,7 @@
     {
       "name": "ezyplatform",
       "source": "./ezyplatform",
-      "description": "Agent skills for EzyPlatform / EzyArticle: site management (new, sync, author, media, i18n, mail, publish, verify), theme & plugin development, admin UI customization, and marketplace publishing.",
+      "description": "Agent skills for EzyPlatform / EzyArticle: site management, local & VPS setup, landing pages, theme/plugin/game development, admin UI customization, mail server diagnostics, EzyLogin CLI, and marketplace publishing.",
       "category": "development",
       "keywords": [
         "ezyplatform",

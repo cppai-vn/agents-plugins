@@ -180,10 +180,62 @@ def print_token_help(admin_url, root=None):
   4. Validate: python3 {os.path.abspath(__file__)} check{' ' + shlex.quote(root) if root else ''}""")
 
 
+def _check_one_env(env, idx, wanted, ezy_client):
+    """Validate and probe a single environment entry. Returns ('connected'|'failed'|'skipped', had_config_problem, url)."""
+    name = env.get('name') or f'#{idx}'
+    label = f"{name} (default)" if env.get('default') else name
+    url = (env.get('admin_url') or '').strip()
+    token = (env.get('admin_access_token') or '').strip()
+    url_is_placeholder = not url or bool(URL_PLACEHOLDER_RE.match(url))
+    url_valid = not url_is_placeholder and url.startswith(('http://', 'https://'))
+    token_is_placeholder = not token or token == TOKEN_PLACEHOLDER or bool(URL_PLACEHOLDER_RE.match(token))
+
+    if not env.get('default') and not wanted and url_is_placeholder and token_is_placeholder:
+        print(f"! skipped environment '{name}' (not configured — remove if unused)")
+        return 'skipped', False, url
+
+    env_problems = []
+    if not url_valid:
+        env_problems.append('admin_url is not set to a real http(s) URL')
+    if token_is_placeholder:
+        env_problems.append('admin_access_token is still the placeholder')
+    if env_problems:
+        print(f'x [{label}] not ready:\n  - ' + '\n  - '.join(env_problems))
+        return 'failed', True, url
+
+    try:
+        roles = [r.get('name') for r in ezy_client.request_json('GET', '/api/v1/admins/me/roles', env=env) or []]
+        web = ezy_client.request_text('/api/v1/settings/web-url', env).strip()
+    except ezy_client.EzyError as err:
+        hint = {401: 'token rejected: copy it again from /admins/me',
+                403: 'blocked or forbidden: check the URL and that the token belongs to an admin'}
+        print(f'x [{label}] connection failed ({url}): HTTP {err.status} — {hint.get(err.status, err.body[:200])}')
+        return 'failed', False, url
+    except OSError as err:
+        print(f'x [{label}] cannot reach {url}: {err}')
+        return 'failed', False, url
+
+    print(f"✓ connected to {url} as environment '{label}'")
+    print(f"  roles: {', '.join(roles) or 'none'}"
+          + ('  (full admin rights — keep this token private)' if 'super_admin' in roles else ''))
+    print(f'  public site: {web}')
+
+    try:
+        fragments = ezy_client.request_json('GET', '/ezyarticle/api/v1/pages/fragments?keyword=', env=env) or {}
+        if isinstance(fragments, dict):
+            print(f'  fragment groups on server: {len(fragments)} ({sum(len(v) for v in fragments.values())} fragments)')
+        else:
+            print('  ! EzyArticle API returned unexpected response — check if EzyArticle plugin is active')
+    except ezy_client.EzyError as err:
+        print(f'  ! EzyArticle API unavailable (HTTP {err.status}) — check if EzyArticle plugin is active')
+    except OSError as err:
+        print(f'  ! EzyArticle API check failed: {err}')
+    return 'connected', False, url
+
+
 def cmd_check(args):
     root = os.path.abspath(args.target)
     env_path = os.path.join(root, 'environment.json')
-    problems = []
     if not os.path.isfile(env_path):
         print(f'x environment.json missing in {root}; run "create" first')
         return 1
@@ -192,16 +244,17 @@ def cmd_check(args):
     except ValueError as err:
         print(f'x environment.json is not valid JSON: {err}')
         return 1
-    defaults = [e for e in envs if e.get('default')] if isinstance(envs, list) else []
-    if len(defaults) != 1:
-        problems.append(f'exactly one environment must have "default": true (found {len(defaults)})')
-    env = defaults[0] if defaults else {}
-    url = (env.get('admin_url') or '').strip()
-    token = (env.get('admin_access_token') or '').strip()
-    if not url or URL_PLACEHOLDER_RE.match(url) or not url.startswith(('http://', 'https://')):
-        problems.append('admin_url is not set to a real http(s) URL')
-    if not token or token == TOKEN_PLACEHOLDER or URL_PLACEHOLDER_RE.match(token):
-        problems.append('admin_access_token is still the placeholder')
+
+    problems = []
+    if not isinstance(envs, list) or not envs or not all(isinstance(e, dict) for e in envs):
+        problems.append('environment.json must be a non-empty JSON array of environment objects')
+        defaults = []
+    else:
+        defaults = [e for e in envs if e.get('default')]
+        if len(defaults) != 1:
+            problems.append(f'exactly one environment must have "default": true (found {len(defaults)})')
+    default_url = (defaults[0].get('admin_url') or '').strip() if defaults else ''
+
     gitignore = os.path.join(root, '.gitignore')
     if not os.path.isfile(gitignore) or 'environment.json' not in open(gitignore, encoding='utf-8').read().split():
         problems.append('.gitignore does not ignore environment.json (the token would be committed)')
@@ -209,27 +262,46 @@ def cmd_check(args):
         print('! environment.json is readable by other users; consider: chmod 600 environment.json')
     if problems:
         print('x not ready:\n  - ' + '\n  - '.join(problems) + '\n')
-        print_token_help(url, root)
+        print_token_help(default_url, root)
         return 1
 
+    wanted = os.environ.get('EZY_ENV')
+    if wanted:
+        targets = [e for e in envs if e.get('name') == wanted]
+        if not targets:
+            print(f"x no environment named '{wanted}' in environment.json")
+            return 1
+    else:
+        targets = envs
+
     import ezy_client  # noqa: E402  (needs a valid environment.json)
-    try:
-        roles = [r.get('name') for r in ezy_client.request_json('GET', '/api/v1/admins/me/roles', env=env) or []]
-        web = ezy_client.request_text('/api/v1/settings/web-url', env).strip()
-        fragments = ezy_client.request_json('GET', '/ezyarticle/api/v1/pages/fragments?keyword=', env=env) or {}
-    except ezy_client.EzyError as err:
-        hint = {401: 'token rejected: copy it again from /admins/me', 403: 'blocked or forbidden: check the URL and that the token belongs to an admin'}
-        print(f'x connection failed: HTTP {err.status} — {hint.get(err.status, err.body[:200])}')
+    connected = failed = skipped = 0
+    had_config_problem = False
+    help_url = ''
+    for idx, env in enumerate(targets, start=1):
+        outcome, cfg_problem, url = _check_one_env(env, idx, wanted, ezy_client)
+        if outcome == 'connected':
+            connected += 1
+        elif outcome == 'skipped':
+            skipped += 1
+        else:
+            failed += 1
+            if cfg_problem:
+                had_config_problem = True
+                if not help_url and url:
+                    help_url = url
+
+    if connected > 0:
+        local_pages = sorted(os.listdir(os.path.join(root, 'pages'))) if os.path.isdir(os.path.join(root, 'pages')) else []
+        print(f"  local pages: {', '.join(local_pages) or 'none'}")
+    if len(targets) > 1:
+        summary = f'Summary: {connected} connected, {failed} failed' + (f', {skipped} skipped' if skipped else '')
+        print('\n' + summary)
+    if failed > 0:
+        if had_config_problem:
+            print()
+            print_token_help(help_url or default_url, root)
         return 1
-    except OSError as err:
-        print(f'x cannot reach {url}: {err}')
-        return 1
-    print(f"✓ connected to {url} as environment '{env.get('name')}'")
-    print(f"  roles: {', '.join(roles) or 'none'}" + ('  (full admin rights — keep this token private)' if 'super_admin' in roles else ''))
-    print(f'  public site: {web}')
-    print(f'  fragment groups on server: {len(fragments)} ({sum(len(v) for v in fragments.values())} fragments)')
-    local_pages = sorted(os.listdir(os.path.join(root, 'pages'))) if os.path.isdir(os.path.join(root, 'pages')) else []
-    print(f"  local pages: {', '.join(local_pages) or 'none'}")
     print('\nNext: pull content with ezy-sync (pull-all --langs <langs>, then pull page:<slug> --write for each page), '
           'then follow ezy-guide.')
     return 0

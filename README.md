@@ -20,7 +20,7 @@ Update commands and per-agent notes are in each plugin's README.
 
 | Plugin | Description |
 |---|---|
-| [`ezyplatform`](ezyplatform) | Manage EzyPlatform / EzyArticle sites, develop themes & plugins, customize admin UI, and publish plugins & themes to the EzyPlatform marketplace. |
+| [`ezyplatform`](ezyplatform) | Manage EzyPlatform / EzyArticle sites, install locally or on a VPS, develop themes, plugins & Vibe Games, build landing pages, customize admin UI, check mail servers, and publish plugins, themes & AI skills to the EzyPlatform marketplace. |
 
 ## Other agents
 

@@ -1,8 +1,8 @@
 # EzyPlatform plugin
 
-Agent skills that let you manage an [EzyPlatform](https://ezyplatform.com) / EzyArticle site, build EzyPlatform themes and plugins, customize the admin UI, and publish plugins or themes to the EzyPlatform marketplace by talking to your coding agent ("vibe coding" for EzyPlatform).
+Agent skills that let you manage an [EzyPlatform](https://ezyplatform.com) / EzyArticle site, install and administer EzyPlatform locally or on a VPS, build landing pages, Java themes, plugins, and games, customize the admin UI, diagnose mail servers, and publish plugins, themes, or AI skills to the EzyPlatform marketplace by talking to your coding agent ("vibe coding" for EzyPlatform).
 
-Bộ skill giúp quản trị site EzyPlatform / EzyArticle, phát triển theme & plugin, tuỳ biến giao diện trang quản trị, và đưa plugin/theme lên chợ EzyPlatform bằng cách trò chuyện với AI agent. [Hướng dẫn tiếng Việt ↓](#tiếng-việt)
+Bộ skill giúp quản trị site EzyPlatform / EzyArticle, cài đặt và vận hành EzyPlatform trên máy hoặc VPS, xây dựng landing page, theme, plugin và game, tuỳ biến giao diện trang quản trị, kiểm tra mail server, và đưa plugin/theme/AI skill lên chợ EzyPlatform bằng cách trò chuyện với AI agent. [Hướng dẫn tiếng Việt ↓](#tiếng-việt)
 
 | Skill | What it does |
 |---|---|
@@ -15,19 +15,27 @@ Bộ skill giúp quản trị site EzyPlatform / EzyArticle, phát triển theme
 | `ezy-publish` | Dry-run plan → backup → per-language publish → verify → one-command rollback; remove to Trash with undo |
 | `ezy-mail` | EzyMail delivery health, mail templates, EzySupport Contact Us settings and end-to-end form test |
 | `ezy-verify` | Local preview with fragments inlined, live checks (status, unrendered markers, expected text) |
+| `ezy-install` | Installs, starts, stops, checks, or removes local EzyPlatform (native MySQL + JDK 8, or Docker) |
+| `ezy-reset-admin-password` | Resets a forgotten EzyPlatform admin password (BCrypt) directly in the database (native or Docker) |
+| `ezy-login` | Signs in to any EzyPlatform admin or website from the CLI via EzyLogin browser approval (OAuth + PKCE) |
+| `ezy-mail-server-check` | End-to-end Mail Server plugin diagnostics (DNS MX/SPF/DKIM/DMARC, PTR, ports, queue, test mail) |
+| `ezy-vps` | Builds and edits an EzyPlatform website directly on an Ubuntu VPS over SSH (backup, Nginx, SSL, content, plugins) |
+| `ezy-landing-page` | Builds a standalone landing page via guided interview (brand brief, lead form, E-Commerce checkout) |
 | `ezy-develop` | End-to-end EzyPlatform theme & plugin development (JDK 8, Maven, SDK setup, market plugin lookup & linking, export, decompile) |
+| `ezy-vibe-game` | End-to-end 2D/3D single-player or multiplayer game development on EzyPlatform + Vibe Game (C++/SDL3) |
 | `ezy-admin-customize` | Customizes the EzyPlatform admin UI (CSS/JS head & foot via EzySupport API, backup/rollback, desktop-mode example) |
 | `ezy-market-submit` | Submits and releases plugins & themes to the ezyplatform.com marketplace via EzyLogin CLI login |
+| `ezy-publish-skill` | Scans, packs, and publishes AI skills to `ezyplatform.com/ezyai/skill-library` |
 
 All writes to your site run as a dry run first and need your explicit approval. Tokens stay local (`environment.json` or `~/.ezyplatform/`, mode 600) and are never printed.
 
 ## Requirements
 
 - For site management (`ezy-new`–`ezy-verify`): an EzyPlatform admin account and its access token
-- For `ezy-admin-customize`, `ezy-market-submit`: browser approval via EzyLogin CLI login (no password copied)
-- For `ezy-develop`: native local EzyPlatform install (`ezydev setup` installs JDK 8, Maven, SDK and dev libraries automatically)
+- For `ezy-login`, `ezy-mail-server-check`, `ezy-vps`, `ezy-landing-page`, `ezy-admin-customize`, `ezy-market-submit`, `ezy-publish-skill`: browser approval via EzyLogin CLI login (no password copied)
+- For `ezy-develop`, `ezy-vibe-game`: native local EzyPlatform install (`ezy-install` + `ezydev setup` install JDK 8, Maven, SDK and dev libraries automatically)
 - Python 3.9+ (scripts use only the standard library)
-- Optional: the [EzyArticle VS Code extension](https://marketplace.visualstudio.com/items?itemName=youngmonkeys.ezyarticle) and Node.js (used to pick up its latest agent instructions)
+- Optional: Node.js + `playwright-core` (for browser-assisted checks in `ezy-login` / `ezy-vps`), the [EzyArticle VS Code extension](https://marketplace.visualstudio.com/items?itemName=youngmonkeys.ezyarticle)
 
 ## Install
 
@@ -78,7 +86,7 @@ Developed and tested on [cpp.ai.vn](https://cpp.ai.vn).
 
 ## License
 
-MIT — see [LICENSE](../LICENSE). The starter templates in `skills/ezy-new/templates/` come from the EzyArticle VS Code extension by YoungMonkeys (MIT); see `skills/ezy-new/templates/NOTICE.md`. The `ezy-develop`, `ezy-admin-customize`, and `ezy-market-submit` skills are adapted from the official [EzyPlatform Skill Library](https://ezyplatform.com/ezyai/skill-library) by YoungMonkeys.
+MIT — see [LICENSE](../LICENSE). The starter templates in `skills/ezy-new/templates/` come from the EzyArticle VS Code extension by YoungMonkeys (MIT); see `skills/ezy-new/templates/NOTICE.md`. The `ezy-install`, `ezy-reset-admin-password`, `ezy-login`, `ezy-mail-server-check`, `ezy-vps`, `ezy-landing-page`, `ezy-develop`, `ezy-vibe-game`, `ezy-admin-customize`, `ezy-market-submit`, and `ezy-publish-skill` skills are adapted from the official [EzyPlatform Skill Library](https://ezyplatform.com/ezyai/skill-library) by YoungMonkeys.
 
 ---
 

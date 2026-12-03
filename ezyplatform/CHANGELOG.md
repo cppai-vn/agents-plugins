@@ -2,6 +2,12 @@
 
 Users receive an update only when `version` in `.claude-plugin/plugin.json` changes; bump it for every release and record the change here.
 
+## 0.7.0 — 2026-12-03
+
+- Add 8 skills adapted from the official EzyPlatform Skill Library with portable ${CLAUDE_SKILL_DIR} paths: ezy-login, ezy-mail-server-check, ezy-vps, ezy-vibe-game, ezy-landing-page, ezy-publish-skill, ezy-install, and ezy-reset-admin-password
+- Update ezy-new check to validate all configured environments (skipping unconfigured placeholders, honoring EZY_ENV, and handling inactive EzyArticle responses)
+- Update ezy-guide, ezy-develop, ezy-new template, READMEs, and plugin/marketplace manifests to index all 20 skills
+
 ## 0.6.0 — 2026-11-20
 
 - Add three skills adapted from the official EzyPlatform Skill Library with portable `${CLAUDE_SKILL_DIR}` paths: `ezy-develop` (theme & plugin development with `ezydev.sh`/`ezydev.ps1`), `ezy-admin-customize` (admin UI customization via EzySupport with desktop-mode example), and `ezy-market-submit` (plugin/theme submission & release to ezyplatform.com)

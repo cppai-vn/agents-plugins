@@ -1,6 +1,6 @@
 ---
 name: ezy-guide
-description: Guide and index for the ezy-* skill set covering EzyPlatform / EzyArticle site management (environment.json + pages/ + page-fragments/), Java theme & plugin development, admin UI customization, and ezyplatform.com marketplace publishing (plugins/themes). Use first for any EzyPlatform task to pick the right ezy-* skill and workflow, when unsure which skill applies, when checking which site and permissions the access token gives, and before any API call or publish (safety rules, verified platform gotchas, skill-improvement loop).
+description: Guide and index for the ezy-* skill set covering EzyPlatform / EzyArticle site management (environment.json + pages/ + page-fragments/), local/VPS installation & admin password reset, Java theme & plugin development, game development (Vibe Game), landing pages, admin UI customization, mail server diagnostics, EzyLogin CLI login, and ezyplatform.com marketplace publishing (plugins/themes/skills). Use first for any EzyPlatform task to pick the right ezy-* skill and workflow, when unsure which skill applies, when checking which site and permissions the access token gives, and before any API call or publish (safety rules, verified platform gotchas, skill-improvement loop).
 ---
 
 # ezy-guide
@@ -20,7 +20,7 @@ For **EzyArticle site management** (`ezy-new` through `ezy-verify`):
    ```
 4. Before any API call or publish, load `references/platform-gotchas.md` — verified server behaviour that silently breaks naive scripts.
 
-For **standalone platform & marketplace skills** (`ezy-develop`, `ezy-admin-customize`, `ezy-market-submit`): they do **not** require an EzyArticle `environment.json` folder — they use the local EzyPlatform SDK or EzyLogin CLI login directly. Jump straight to the matching skill.
+For **standalone platform & marketplace skills** (`ezy-install`, `ezy-reset-admin-password`, `ezy-login`, `ezy-mail-server-check`, `ezy-vps`, `ezy-landing-page`, `ezy-develop`, `ezy-vibe-game`, `ezy-admin-customize`, `ezy-market-submit`, `ezy-publish-skill`): they do **not** require an EzyArticle `environment.json` folder — they use local installs, SSH, the EzyPlatform SDK, or EzyLogin CLI login directly. Jump straight to the matching skill.
 
 ## 2. Which skill
 
@@ -34,10 +34,18 @@ For **standalone platform & marketplace skills** (`ezy-develop`, `ezy-admin-cust
 | Push changes live, roll back | `ezy-publish` |
 | Remove a page, post or fragment (move to Trash), undo it | `ezy-publish remove` / `restore` |
 | Mail not arriving, mail templates, contact form, any feature that sends email | `ezy-mail` |
+| Check live EzyPlatform Mail Server plugin (DNS, PTR, port 25, queue, DKIM, test mail) | `ezy-mail-server-check` |
 | Preview locally, check the live site | `ezy-verify` |
+| Install, start, stop, or remove local EzyPlatform (native JDK 8 + MySQL, or Docker) | `ezy-install` |
+| Forgot EzyPlatform admin password, reset BCrypt hash directly in database | `ezy-reset-admin-password` |
+| Sign in to any EzyPlatform admin or website from CLI via EzyLogin browser approval | `ezy-login` |
+| Build or edit an EzyPlatform website directly on an Ubuntu VPS over SSH | `ezy-vps` |
+| Build a standalone landing page with lead form / E-Commerce checkout via guided interview | `ezy-landing-page` |
 | Build a Java theme/plugin/module, set up JDK 8 / Maven / SDK, link market plugins, export | `ezy-develop` |
+| Build a 2D/3D single-player or multiplayer game on EzyPlatform + Vibe Game (C++/SDL3) | `ezy-vibe-game` |
 | Customize or restyle the EzyPlatform admin UI (CSS/JS head & foot via EzySupport, desktop mode) | `ezy-admin-customize` |
 | Submit/upload/release a plugin or theme bundle to the ezyplatform.com marketplace | `ezy-market-submit` |
+| Scan, pack, publish, or update an AI skill on ezyplatform.com/ezyai/skill-library | `ezy-publish-skill` |
 
 ## 3. Standard workflow for a site change
 
